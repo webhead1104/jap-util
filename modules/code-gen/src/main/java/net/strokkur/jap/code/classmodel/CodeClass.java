@@ -48,6 +48,7 @@ public record CodeClass(
   List<CodeField> fields,
   List<CodeMethod> methods,
   List<CodeConstructor> constructors,
+  List<CodeClassLike> nestedClasses,
 
   @Nullable CodeDocumentation documentation
 ) implements CodeClassLikeTyped {

@@ -244,6 +244,8 @@ public class JavaSourcePrintingVisitor extends AbstractSourcePrintingVisitor {
             .filter(Predicate.not(method -> method.modifiers().contains(Modifiers.STATIC)))
             .toList();
           printSpaced(builder, instanceMethods);
+
+          printSpaced(builder, codeClass.nestedClasses());
         });
         appendIndent(builder);
       }

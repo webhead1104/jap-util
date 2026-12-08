@@ -24,6 +24,7 @@
 package net.strokkur.jap.code.classmodel.builder;
 
 import net.strokkur.jap.code.classmodel.CodeClass;
+import net.strokkur.jap.code.classmodel.CodeClassLike;
 import net.strokkur.jap.code.classmodel.CodeConstructor;
 import net.strokkur.jap.code.convert.ConvertToClassType;
 import net.strokkur.jap.code.convert.ConvertToConstructor;
@@ -41,6 +42,7 @@ public class ClassBuilder extends AbstractClassLikeBuilder.Typed<ClassBuilder> {
   private final List<CodeConstructor> constructors = new ArrayList<>();
   private @Nullable CodeClassType extendsClass = null;
   private final List<CodeClassType> implementsInterfaces = new ArrayList<>();
+  private final List<CodeClassLike> nestedClasses = new ArrayList<>();
 
   public ClassBuilder(ConvertToClassType type) {
     super(type);
@@ -76,6 +78,25 @@ public class ClassBuilder extends AbstractClassLikeBuilder.Typed<ClassBuilder> {
     return this;
   }
 
+  @Contract(value = "_ -> this", mutates = "this")
+  public ClassBuilder addNestedClasses(CodeClassLike... nestedClasses) {
+    for (CodeClassLike nested : nestedClasses) {
+      final CodeClassType nestedType = nested.classType();
+      final String prefix = this.type.simpleName() + ".";
+      if (!nestedType.codePackage().equals(this.type.codePackage())
+        || !nestedType.simpleName().startsWith(prefix)
+        || nestedType.simpleName().indexOf('.', prefix.length()) != -1) {
+        throw new IllegalArgumentException("Nested class type '" + nestedType.fullyQualifiedName()
+          + "' (parsed as package '" + nestedType.codePackage().path()
+          + "', name '" + nestedType.simpleName() + "') is not a direct member of '"
+          + this.type.fullyQualifiedName() + "'. Nested types must be created with CodeTypes.of(\""
+          + this.type.identifiableName() + "$Name\").");
+      }
+      this.nestedClasses.add(nested);
+    }
+    return this;
+  }
+
   public CodeClass toClass() {
     return new CodeClass(
       type,
@@ -87,6 +108,7 @@ public class ClassBuilder extends AbstractClassLikeBuilder.Typed<ClassBuilder> {
       List.copyOf(fields),
       List.copyOf(methods),
       List.copyOf(constructors),
+      List.copyOf(nestedClasses),
       documentation
     );
   }

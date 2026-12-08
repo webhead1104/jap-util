@@ -129,6 +129,7 @@ public class ImportGatheringVisitor implements CodeVisitor<GatheredImports> {
     return join(
       acceptClassLike(codeClass),
       collect(codeClass.constructors()),
+      collect(codeClass.nestedClasses()),
       maybeAccept(codeClass.extendsType()),
       collect(codeClass.implementsTypes())
     );
